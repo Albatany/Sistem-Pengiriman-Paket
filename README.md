@@ -1,2 +1,4 @@
 # Sistem-Pengiriman-Paket
-Pemrograman Berbasis Objek (PBO) - Projek Akhir
+Kami dari Kelompok 5.
+
+Coming Soon.
