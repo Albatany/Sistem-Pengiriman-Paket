@@ -1,0 +1,164 @@
+classDiagram
+    direction TB
+
+    class Serializable {
+        <<interface>>
+        +ke_baris() dict
+        +dari_baris(baris)$
+    }
+    class StatusPengiriman {
+        <<enumeration>>
+        DITERIMA
+        DALAM_PERJALANAN
+        DALAM_PENGANTARAN
+        TERKIRIM
+        GAGAL_KIRIM
+        DIRETUR
+        +tujuan_sah() list
+        +bisa_ke(tujuan) bool
+    }
+    class RiwayatStatus {
+        +KOLOM$
+        -resi
+        -status
+        -waktu
+        -keterangan
+        +ke_baris() dict
+        +dari_baris(baris)$
+        +ringkasan() str
+    }
+    class Kontak {
+        #nama
+        #telepon
+        #alamat
+        +\_\_str\_\_() str
+    }
+    class Paket {
+        +KOLOM$
+        -resi
+        -pengirim
+        -penerima
+        #deskripsi
+        #berat_kg
+        #nilai_barang
+        -kode_layanan
+        #biaya
+        -status
+        -dibuat_pada
+        -diperbarui_pada
+        +tetapkan_biaya(biaya)
+        +ubah_status(status_baru, keterangan, waktu) RiwayatStatus
+        +ke_baris() dict
+        +dari_baris(baris)$
+        +ringkasan() str
+        +\_\_eq\_\_(lain) bool
+        +\_\_lt\_\_(lain) bool
+        +\_\_str\_\_() str
+        +\_\_repr\_\_() str
+    }
+
+    class Layanan {
+        <<abstract>>
+        +KODE$
+        +NAMA$
+        +TARIF_DASAR$
+        +TARIF_PER_KG$
+        +BERAT_MAKS$
+        +hitung_biaya(paket) int
+        +biaya_tambahan(paket) int
+        +estimasi() str*
+        +ringkasan() str
+    }
+    class AsuransiMixin {
+        +biaya_tambahan(paket) int
+    }
+    class LayananReguler {
+        +estimasi() str
+    }
+    class LayananExpress {
+        +estimasi() str
+    }
+    class LayananSameDay {
+        +BIAYA_PRIORITAS$
+        +biaya_tambahan(paket) int
+        +estimasi() str
+    }
+
+    class CsvRepository {
+        <<abstract>>
+        #jalur
+        #kolom
+        +muat_semua() list
+        +simpan_semua(daftar)
+        #_dari_baris(baris)*
+    }
+    class PaketRepository {
+        +cari(resi) Paket
+        +simpan(paket)
+    }
+    class RiwayatRepository {
+        +tambah(riwayat)
+        +untuk_resi(resi) list
+    }
+
+    class PengirimanService {
+        +buat_pengiriman(pengirim, penerima, deskripsi, berat_kg, nilai_barang, kode_layanan) tuple
+    }
+    class TrackingService {
+        +perbarui_status(resi, status_baru, keterangan) RiwayatStatus
+        +lacak(resi) tuple
+        +semua_paket() list
+    }
+    class LaporanService {
+        +rekap_per_status() list
+        +rekap_per_layanan() list
+    }
+    class BarisRekap {
+        -label
+        -jumlah
+        -total_biaya
+        +ringkasan() str
+    }
+    class AplikasiCLI {
+        +jalankan()
+    }
+
+    class PengirimanError
+    class ValidasiError
+    class PaketTidakDitemukanError
+    class TransisiStatusError
+    class PenyimpananError
+
+    Serializable <|.. Paket
+    Serializable <|.. RiwayatStatus
+    Paket *-- "2" Kontak : pengirim, penerima
+    Paket --> StatusPengiriman : status
+    RiwayatStatus --> StatusPengiriman : status
+    Paket ..> RiwayatStatus : ubah_status membuat
+
+    Layanan <|-- LayananReguler
+    Layanan <|-- LayananExpress
+    AsuransiMixin <|-- LayananExpress
+    LayananExpress <|-- LayananSameDay
+    Layanan ..> Paket : hitung_biaya
+
+    CsvRepository <|-- PaketRepository
+    CsvRepository <|-- RiwayatRepository
+    PaketRepository ..> Paket : baca/tulis
+    RiwayatRepository ..> RiwayatStatus : baca/tulis
+
+    PengirimanService o-- PaketRepository
+    PengirimanService o-- RiwayatRepository
+    PengirimanService ..> Layanan : buat_layanan
+    TrackingService o-- PaketRepository
+    TrackingService o-- RiwayatRepository
+    LaporanService o-- PaketRepository : duck typing
+    LaporanService ..> BarisRekap : membuat
+    AplikasiCLI o-- PengirimanService
+    AplikasiCLI o-- TrackingService
+    AplikasiCLI o-- LaporanService
+
+    PengirimanError <|-- ValidasiError
+    PengirimanError <|-- PaketTidakDitemukanError
+    PengirimanError <|-- TransisiStatusError
+    PengirimanError <|-- PenyimpananError

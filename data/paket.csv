@@ -1,0 +1,7 @@
+resi,pengirim_nama,pengirim_telepon,pengirim_alamat,penerima_nama,penerima_telepon,penerima_alamat,deskripsi,berat_kg,nilai_barang,kode_layanan,biaya,status,dibuat_pada,diperbarui_pada
+PKT0001,Toko Buku Pelita,081200000101,"Jl. Kenari No. 5, Kota Contoh",Rina Wulandari,081200000201,"Jl. Flamboyan No. 12, Kota Sampel",Buku pelajaran,4.2,150000,REG,23000,TERKIRIM,2026-11-16T09:15:00,2026-11-18T14:10:00
+PKT0002,Konveksi Seruni,081200000102,"Jl. Seruni No. 8, Kota Contoh",Dimas Pratama,081200000202,"Jl. Cempaka No. 3, Kota Sampel",Kemeja batik,2.3,400000,EXP,32000,GAGAL_KIRIM,2026-11-16T10:40:00,2026-11-17T13:25:00
+PKT0003,Sari Elektronik,081200000103,"Jl. Anggrek No. 21, Kota Contoh",Hendra Gunawan,+6281200000203,"Jl. Teratai No. 7, Kota Uji",Printer,12.5,1800000,REG,47000,DALAM_PERJALANAN,2026-11-17T11:05:00,2026-11-17T19:00:00
+PKT0004,Dapur Bu Lina,081200000104,"Jl. Dahlia No. 2, Kota Contoh",Agus Salim,081200000204,"Jl. Kamboja No. 9, Kota Sampel",Kue kering,0.8,75000,EXP,20375,DIRETUR,2026-11-17T14:30:00,2026-11-19T10:00:00
+PKT0005,Apotek Sehat,081200000105,"Jl. Mawar No. 1, Kota Contoh",Wati Lestari,081200000205,"Jl. Melati No. 4, Kota Contoh",Obat dan vitamin,1.0,100000,SDY,43500,DALAM_PENGANTARAN,2026-11-19T08:00:00,2026-11-19T11:30:00
+PKT0006,Toko Bunga Asri,081200000106,"Jl. Tulip No. 6, Kota Contoh",Yoga Saputra,081200000206,"Jl. Bougenville No. 11, Kota Contoh",Rangkaian bunga,3.0,250000,SDY,60250,DITERIMA,2026-11-19T15:45:00,2026-11-19T15:45:00
