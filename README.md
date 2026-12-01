@@ -1,4 +1,4 @@
-# Pengiriman Paket
+# Sistem Pengiriman Paket
 
 Aplikasi CLI untuk mencatat pengiriman paket: membuat pengiriman dengan biaya otomatis, memperbarui status sesuai aturan, melacak resi, dan merekap biaya. Data disimpan di dua berkas CSV, sehingga tetap ada setelah aplikasi ditutup.
 
@@ -11,6 +11,8 @@ Proyek akhir mata kuliah Pemrograman Berbasis Objek, studi kasus 5 (Pengiriman P
 - Lacak paket: data paket beserta seluruh riwayat statusnya.
 - Rekap jumlah paket dan total biaya per status dan per layanan.
 - Daftar semua paket.
+
+Setiap kali satu menu selesai, aplikasi menunggu Enter lalu membersihkan layar, jadi teks lama tidak menumpuk.
 
 ## Prasyarat
 
@@ -25,7 +27,7 @@ python3 main.py      # Linux atau macOS
 python main.py       # Windows
 ```
 
-Lokasi folder `data/` dihitung dari letak `main.py`, jadi perintah `python3 /jalur/ke/pengiriman-paket/main.py` dari folder lain juga memakai data yang sama.
+Lokasi folder `data/` dihitung dari letak `main.py`, jadi `python3 /jalur/ke/Sistem-Pengiriman-Paket/main.py` dari folder lain juga memakai data yang sama.
 
 ## Contoh sesi
 
@@ -50,11 +52,11 @@ Penerima     : Laras Ayu (081299990002), Jl. Sawo No. 10, Kota Sampel
 Barang       : Biji kopi, 4.2 kg, nilai Rp 150.000
 Biaya        : Rp 23.000
 Status       : DALAM_PERJALANAN
-Dibuat       : 2026-11-21 05:52
-Diperbarui   : 2026-11-21 05:52
+Dibuat       : 2026-12-01 08:55
+Diperbarui   : 2026-12-01 08:55
 Riwayat:
-  1. 2026-11-21 05:52  DITERIMA           Paket diterima di gudang asal
-  2. 2026-11-21 05:52  DALAM_PERJALANAN   Berangkat dari gudang Kota Contoh
+  1. 2026-12-01 08:55  DITERIMA           Paket diterima di gudang asal
+  2. 2026-12-01 08:55  DALAM_PERJALANAN   Berangkat dari gudang Kota Contoh
 ```
 
 ## Menjalankan tes
@@ -66,36 +68,35 @@ python3 -m unittest -v     # Linux atau macOS
 python -m unittest -v      # Windows
 ```
 
-Ada 50 tes di folder `tests/`. Tes yang menulis berkas memakai folder sementara, jadi isi `data/` tidak berubah.
+Ada 22 tes di `test_program.py`. Tes yang menulis berkas memakai folder sementara, jadi isi `data/` tidak berubah.
 
 ## Struktur proyek
 
 ```
-pengiriman-paket/
-  main.py
-  data/        paket.csv, riwayat_status.csv, contoh/
-  docs/        class-diagram.mmd, class-diagram.png
-  pengiriman/
-    exceptions.py, interfaces.py, utils.py
-    models/    status.py, kontak.py, paket.py
-    layanan/   dasar.py, jenis.py, registri.py
-    storage/   csv_repo.py, paket_repo.py, riwayat_repo.py
-    services/  pengiriman_service.py, tracking_service.py, laporan_service.py
-    ui/        tampilan.py, cli.py
-  tests/       test_*.py (6 berkas)
+Sistem-Pengiriman-Paket/
+  main.py            menu teks (AplikasiCLI) dan titik masuk
+  sistem.py          SistemPengiriman: buat, perbarui status, lacak, rekap
+  model.py           class error, Serializable, aturan status, Kontak, RiwayatStatus, Paket
+  layanan.py         Layanan, AsuransiMixin, LayananReguler, LayananExpress, LayananSameDay
+  penyimpanan.py     PenyimpananCSV, PaketCSV, RiwayatCSV
+  test_program.py    tes unittest
+  data/              paket.csv, riwayat_status.csv
+  class-diagram.png
+  README.md, LICENSE, .gitignore
 ```
+
+Arah import: `model.py` dipakai `layanan.py` dan `penyimpanan.py`, ketiganya dipakai `sistem.py`, dan `main.py` memakai semuanya.
 
 ## Data CSV
 
 - `data/paket.csv`: satu baris per paket. Kolom: `resi, pengirim_nama, pengirim_telepon, pengirim_alamat, penerima_nama, penerima_telepon, penerima_alamat, deskripsi, berat_kg, nilai_barang, kode_layanan, biaya, status, dibuat_pada, diperbarui_pada`.
 - `data/riwayat_status.csv`: satu baris per perubahan status. Kolom: `resi, waktu, status, keterangan`.
-- Kedua berkas terhubung lewat kolom `resi` (satu paket, banyak riwayat). Uang berupa rupiah bulat, waktu berformat ISO 8601, status berupa nama Enum.
+- Kedua berkas terhubung lewat kolom `resi` (satu paket, banyak riwayat). Uang berupa rupiah bulat, waktu berformat ISO 8601, dan status berupa teks seperti `DITERIMA`.
 
-Data contoh berisi enam paket dengan semua status. Untuk mengulang demo, salin data awal dari `data/contoh/`:
+Data contoh berisi enam paket dengan semua status. Untuk mengulang demo, kembalikan data contoh dengan:
 
 ```
-cp data/contoh/*.csv data/                  # Linux atau macOS
-copy data\contoh\*.csv data\                # Windows (Command Prompt)
+git checkout -- data/
 ```
 
 ## Tarif
@@ -116,19 +117,12 @@ classDiagram
 
     class Serializable {
         <<interface>>
-        +ke_baris() dict
-        +dari_baris(baris)$
+        +ke_baris() dict*
     }
-    class StatusPengiriman {
-        <<enumeration>>
-        DITERIMA
-        DALAM_PERJALANAN
-        DALAM_PENGANTARAN
-        TERKIRIM
-        GAGAL_KIRIM
-        DIRETUR
-        +tujuan_sah() list
-        +bisa_ke(tujuan) bool
+    class Kontak {
+        #nama
+        #telepon
+        #alamat
     }
     class RiwayatStatus {
         +KOLOM$
@@ -137,14 +131,7 @@ classDiagram
         -waktu
         -keterangan
         +ke_baris() dict
-        +dari_baris(baris)$
         +ringkasan() str
-    }
-    class Kontak {
-        #nama
-        #telepon
-        #alamat
-        +\_\_str\_\_() str
     }
     class Paket {
         +KOLOM$
@@ -162,12 +149,7 @@ classDiagram
         +tetapkan_biaya(biaya)
         +ubah_status(status_baru, keterangan, waktu) RiwayatStatus
         +ke_baris() dict
-        +dari_baris(baris)$
         +ringkasan() str
-        +\_\_eq\_\_(lain) bool
-        +\_\_lt\_\_(lain) bool
-        +\_\_str\_\_() str
-        +\_\_repr\_\_() str
     }
 
     class Layanan {
@@ -197,42 +179,36 @@ classDiagram
         +estimasi() str
     }
 
-    class CsvRepository {
+    class PenyimpananCSV {
         <<abstract>>
         #jalur
         #kolom
         +muat_semua() list
         +simpan_semua(daftar)
-        #_dari_baris(baris)*
+        +ubah_ke_objek(baris)*
     }
-    class PaketRepository {
+    class PaketCSV {
+        +ubah_ke_objek(baris) Paket
         +cari(resi) Paket
         +simpan(paket)
     }
-    class RiwayatRepository {
+    class RiwayatCSV {
+        +ubah_ke_objek(baris) RiwayatStatus
         +tambah(riwayat)
         +untuk_resi(resi) list
     }
 
-    class PengirimanService {
+    class SistemPengiriman {
+        #paket_csv
+        #riwayat_csv
         +buat_pengiriman(pengirim, penerima, deskripsi, berat_kg, nilai_barang, kode_layanan) tuple
-    }
-    class TrackingService {
         +perbarui_status(resi, status_baru, keterangan) RiwayatStatus
         +lacak(resi) tuple
         +semua_paket() list
-    }
-    class LaporanService {
-        +rekap_per_status() list
-        +rekap_per_layanan() list
-    }
-    class BarisRekap {
-        -label
-        -jumlah
-        -total_biaya
-        +ringkasan() str
+        +rekap(berdasarkan) list
     }
     class AplikasiCLI {
+        #sistem
         +jalankan()
     }
 
@@ -245,8 +221,6 @@ classDiagram
     Serializable <|.. Paket
     Serializable <|.. RiwayatStatus
     Paket *-- "2" Kontak : pengirim, penerima
-    Paket --> StatusPengiriman : status
-    RiwayatStatus --> StatusPengiriman : status
     Paket ..> RiwayatStatus : ubah_status membuat
 
     Layanan <|-- LayananReguler
@@ -255,21 +229,15 @@ classDiagram
     LayananExpress <|-- LayananSameDay
     Layanan ..> Paket : hitung_biaya
 
-    CsvRepository <|-- PaketRepository
-    CsvRepository <|-- RiwayatRepository
-    PaketRepository ..> Paket : baca/tulis
-    RiwayatRepository ..> RiwayatStatus : baca/tulis
+    PenyimpananCSV <|-- PaketCSV
+    PenyimpananCSV <|-- RiwayatCSV
+    PaketCSV ..> Paket : baca/tulis
+    RiwayatCSV ..> RiwayatStatus : baca/tulis
 
-    PengirimanService o-- PaketRepository
-    PengirimanService o-- RiwayatRepository
-    PengirimanService ..> Layanan : buat_layanan
-    TrackingService o-- PaketRepository
-    TrackingService o-- RiwayatRepository
-    LaporanService o-- PaketRepository : duck typing
-    LaporanService ..> BarisRekap : membuat
-    AplikasiCLI o-- PengirimanService
-    AplikasiCLI o-- TrackingService
-    AplikasiCLI o-- LaporanService
+    SistemPengiriman o-- PaketCSV
+    SistemPengiriman o-- RiwayatCSV
+    SistemPengiriman ..> Layanan : buat_layanan
+    AplikasiCLI o-- SistemPengiriman
 
     PengirimanError <|-- ValidasiError
     PengirimanError <|-- PaketTidakDitemukanError
@@ -277,12 +245,12 @@ classDiagram
     PengirimanError <|-- PenyimpananError
 ```
 
-Versi gambar: `docs/class-diagram.png`.
+Versi gambar: `class-diagram.png`.
 
-## Anggota dan pembagian modul
+## Anggota dan pembagian kode
 
-| No | Nama | NIM | Modul |
+| No | Nama | NIM | Bagian kode |
 |---|---|---|---|
-| 1 | Measya Shafila Veliandri | F1E325036 | `models/paket.py`, `tests/test_kontak_paket.py` |
-| 2 | Sartika | F1E325039 | `exceptions.py`, `interfaces.py`, `models/status.py`, `models/kontak.py`, `ui/tampilan.py`, `tests/test_status.py`, `tests/test_tampilan.py` |
-| 3 | Muhammad Aziz Syah Dani | F1E325063 | `layanan/`, `storage/`, `services/`, `ui/cli.py`, `utils.py`, `main.py`, data contoh, `docs/`, tes layanan, laporan, dan alur |
+| 1 | Measya Shafila Veliandri | F1E325036 | class `Paket` di `model.py`, tes `Kontak` dan `Paket` |
+| 2 | Sartika | F1E325039 | class error, `Serializable`, aturan status, `RiwayatStatus`, dan `Kontak` di `model.py`; `tampilkan_paket` di `main.py`; tes status |
+| 3 | Muhammad Aziz Syah Dani | F1E325063 | `layanan.py`, `penyimpanan.py`, `sistem.py`, `AplikasiCLI` di `main.py`, data contoh, class diagram, tes layanan, penyimpanan, dan alur, laporan; penyusunan ulang menjadi 6 berkas dan layar bersih (Desember 2026) |
