@@ -1,7 +1,0 @@
-resi,pemilik,pengirim_nama,pengirim_telepon,pengirim_alamat,penerima_nama,penerima_telepon,penerima_alamat,deskripsi,berat_kg,nilai_barang,kode_layanan,biaya,status,dibuat_pada,diperbarui_pada
-PKT0001,tokobuku,Toko Buku Pelita,081200000101,"Jl. Kenari No. 5, Kota Contoh",Rina Wulandari,081200000201,"Jl. Flamboyan No. 12, Kota Sampel",Buku pelajaran,4.2,150000,REG,23000,TERKIRIM,2026-11-16T09:15:00,2026-11-18T14:10:00
-PKT0002,seruni,Konveksi Seruni,081200000102,"Jl. Seruni No. 8, Kota Contoh",Dimas Pratama,081200000202,"Jl. Cempaka No. 3, Kota Sampel",Kemeja batik,2.3,400000,EXP,32000,GAGAL_KIRIM,2026-11-16T10:40:00,2026-11-17T13:25:00
-PKT0003,tokobuku,Toko Buku Pelita,081200000101,"Jl. Kenari No. 5, Kota Contoh",Hendra Gunawan,+6281200000203,"Jl. Teratai No. 7, Kota Uji",Ensiklopedia satu set,12.5,1800000,REG,47000,DALAM_PERJALANAN,2026-11-17T11:05:00,2026-11-17T19:00:00
-PKT0004,seruni,Konveksi Seruni,081200000102,"Jl. Seruni No. 8, Kota Contoh",Agus Salim,081200000204,"Jl. Kamboja No. 9, Kota Sampel",Kain batik,0.8,75000,EXP,20375,DIRETUR,2026-11-17T14:30:00,2026-11-19T10:00:00
-PKT0005,tokobuku,Toko Buku Pelita,081200000101,"Jl. Kenari No. 5, Kota Contoh",Wati Lestari,081200000205,"Jl. Melati No. 4, Kota Contoh",Buku tulis,1.0,100000,SDY,43500,DALAM_PENGANTARAN,2026-11-19T08:00:00,2026-11-19T11:30:00
-PKT0006,seruni,Konveksi Seruni,081200000102,"Jl. Seruni No. 8, Kota Contoh",Yoga Saputra,081200000206,"Jl. Bougenville No. 11, Kota Contoh",Seragam sekolah,3.0,250000,SDY,60250,DITERIMA,2026-11-19T15:45:00,2026-11-19T15:45:00
