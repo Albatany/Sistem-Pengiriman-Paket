@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from pengiriman.exceptions import PengirimanError
-from pengiriman.services.auth_service import AuthService
+from pengiriman.services.akun_service import AkunService
 from pengiriman.services.laporan_service import LaporanService
 from pengiriman.services.pengiriman_service import PengirimanService
 from pengiriman.services.tracking_service import TrackingService
@@ -22,7 +22,7 @@ def main():
         print(f"GAGAL: {e}")
         return
     AplikasiCLI(
-        AuthService(akun_repo),
+        AkunService(akun_repo),
         PengirimanService(paket_repo, riwayat_repo),
         TrackingService(paket_repo, riwayat_repo),
         LaporanService(paket_repo),

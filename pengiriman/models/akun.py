@@ -1,6 +1,7 @@
 import hashlib
 from abc import abstractmethod
 
+from pengiriman.exceptions import ValidasiError
 from pengiriman.interfaces import Serializable
 from pengiriman.models.kontak import wajib_isi
 
@@ -9,14 +10,27 @@ def hash_sandi(sandi) -> str:
     return hashlib.sha256(sandi.encode("utf-8")).hexdigest()
 
 
+def cek_username(teks) -> str:
+    teks = (teks or "").strip().lower()
+    if not (teks.isascii() and teks.isalnum() and 3 <= len(teks) <= 20):
+        raise ValidasiError("Username harus 3 sampai 20 huruf atau angka, tanpa spasi.")
+    return teks
+
+
+def cek_sandi(sandi) -> str:
+    if len(sandi) < 6:
+        raise ValidasiError("Kata sandi minimal 6 karakter.")
+    return sandi
+
+
 class Akun(Serializable):
     KOLOM = ["username", "hash_sandi", "peran", "nama", "telepon", "alamat"]
     PERAN = ""
 
-    def __init__(self, username, hash_sandi, nama):
-        self.__username = wajib_isi(username, "Username")
+    def __init__(self, username, hash_sandi, kontak):
+        self.__username = cek_username(username)
         self.__hash_sandi = wajib_isi(hash_sandi, "Hash kata sandi")
-        self._nama = wajib_isi(nama, "Nama")
+        self.__kontak = kontak
 
     @property
     def username(self):
@@ -24,10 +38,18 @@ class Akun(Serializable):
 
     @property
     def nama(self):
-        return self._nama
+        return self.__kontak.nama
+
+    @property
+    def kontak(self):
+        return self.__kontak
 
     def cocokkan_sandi(self, sandi) -> bool:
         return hash_sandi(sandi) == self.__hash_sandi
+
+    def ganti_peran(self, peran):
+        # akun baru dengan peran lain, tetapi username, sandi, dan kontak tetap sama
+        return buat_akun(peran, self.__username, self.__hash_sandi, self.__kontak)
 
     @abstractmethod
     def boleh_akses(self, paket) -> bool:
@@ -35,7 +57,7 @@ class Akun(Serializable):
 
     def ke_baris(self) -> dict:
         return {"username": self.__username, "hash_sandi": self.__hash_sandi, "peran": self.PERAN,
-                "nama": self._nama, "telepon": "", "alamat": ""}
+                "nama": self.__kontak.nama, "telepon": self.__kontak.telepon, "alamat": self.__kontak.alamat}
 
 
 class Admin(Akun):
@@ -45,22 +67,18 @@ class Admin(Akun):
         return True
 
 
-class Pengirim(Akun):
-    PERAN = "pengirim"
-
-    def __init__(self, username, hash_sandi, kontak):
-        super().__init__(username, hash_sandi, kontak.nama)
-        self.__kontak = kontak
-
-    @property
-    def kontak(self):
-        return self.__kontak
+class Pengguna(Akun):
+    PERAN = "pengguna"
 
     def boleh_akses(self, paket) -> bool:
         return paket.pemilik == self.username
 
-    def ke_baris(self) -> dict:
-        baris = super().ke_baris()
-        baris["telepon"] = self.__kontak.telepon
-        baris["alamat"] = self.__kontak.alamat
-        return baris
+
+DAFTAR_PERAN = {"admin": Admin, "pengguna": Pengguna}
+
+
+def buat_akun(peran, username, hash_sandi, kontak) -> Akun:
+    kelas = DAFTAR_PERAN.get(peran)
+    if kelas is None:
+        raise ValidasiError(f"Peran '{peran}' tidak dikenal. Pilihan: {', '.join(DAFTAR_PERAN)}.")
+    return kelas(username, hash_sandi, kontak)

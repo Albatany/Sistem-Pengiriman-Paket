@@ -1,5 +1,4 @@
-from pengiriman.exceptions import ValidasiError
-from pengiriman.models.akun import Admin, Akun, Pengirim
+from pengiriman.models.akun import Akun, buat_akun
 from pengiriman.models.kontak import Kontak
 from pengiriman.storage.csv_repo import CsvRepository
 
@@ -9,15 +8,21 @@ class AkunRepository(CsvRepository):
         super().__init__(jalur, Akun.KOLOM)
 
     def _dari_baris(self, baris):
-        if baris["peran"] == Admin.PERAN:
-            return Admin(baris["username"], baris["hash_sandi"], baris["nama"])
-        if baris["peran"] == Pengirim.PERAN:
-            kontak = Kontak(baris["nama"], baris["telepon"], baris["alamat"])
-            return Pengirim(baris["username"], baris["hash_sandi"], kontak)
-        raise ValidasiError(f"Peran '{baris['peran']}' tidak dikenal.")
+        kontak = Kontak(baris["nama"], baris["telepon"], baris["alamat"])
+        return buat_akun(baris["peran"], baris["username"], baris["hash_sandi"], kontak)
 
     def cari(self, username):
+        username = username.strip().lower()
         for akun in self.muat_semua():
-            if akun.username == username.strip():
+            if akun.username == username:
                 return akun
         return None
+
+    def simpan(self, akun):
+        semua = self.muat_semua()
+        daftar_username = [a.username for a in semua]
+        if akun.username in daftar_username:
+            semua[daftar_username.index(akun.username)] = akun
+        else:
+            semua.append(akun)
+        self.simpan_semua(semua)

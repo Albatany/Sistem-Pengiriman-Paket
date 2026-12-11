@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 
 from pengiriman.exceptions import PengirimanError
 from pengiriman.layanan.jenis import buat_layanan
+from pengiriman.models.akun import DAFTAR_PERAN
 from pengiriman.models.kontak import cek_telepon
 from pengiriman.models.status import LABEL_STATUS, TRANSISI_SAH
 from pengiriman.ui.masukan import (LEBAR_LABEL, baca_berat, baca_nilai_barang, tanya, tanya_nomor,
@@ -14,8 +15,9 @@ from pengiriman.ui.tampilan import (daftar_pilihan, pesan_berhasil, pesan_gagal,
 class MenuDasar(ABC):
     JUDUL = ""
 
-    def __init__(self, akun, pengiriman_service, tracking_service, laporan_service):
+    def __init__(self, akun, akun_service, pengiriman_service, tracking_service, laporan_service):
         self._akun = akun
+        self._akun_service = akun_service
         self._pengiriman = pengiriman_service
         self._tracking = tracking_service
         self._laporan = laporan_service
@@ -53,8 +55,8 @@ class MenuDasar(ABC):
         tabel_riwayat(riwayat)
 
 
-class MenuPengirim(MenuDasar):
-    JUDUL = "Menu Pengirim"
+class MenuPengguna(MenuDasar):
+    JUDUL = "Menu Pengguna"
 
     def pilihan(self):
         return {"1": ("Kirim paket baru", self._kirim_paket), "2": ("Cek ongkos kirim", self._cek_ongkir),
@@ -97,7 +99,8 @@ class MenuAdmin(MenuDasar):
 
     def pilihan(self):
         return {"1": ("Semua paket", self._semua_paket), "2": ("Perbarui status paket", self._perbarui_status),
-                "3": ("Lacak paket", self._lacak), "4": ("Rekap pengiriman", self._rekap)}
+                "3": ("Lacak paket", self._lacak), "4": ("Rekap pengiriman", self._rekap),
+                "5": ("Kelola akun", self._kelola_akun)}
 
     def _semua_paket(self):
         tabel_paket(self._tracking.daftar_paket(self._akun), dengan_pengirim=True)
@@ -127,3 +130,20 @@ class MenuAdmin(MenuDasar):
                   kanan=(1, 2))
         jumlah, total = self._laporan.total()
         print(f"\n  Total: {jumlah} paket, {rupiah(total)}")
+
+    def _kelola_akun(self):
+        tabel(["Username", "Nama", "Telepon", "Peran"],
+              [(a.username, a.nama, a.kontak.telepon, a.PERAN.capitalize()) for a in self._akun_service.semua_akun()])
+        print()
+        pesan_info("Kosongkan username lalu tekan Enter untuk kembali.")
+        username = tanya("Username yang diubah")
+        if not username.strip():
+            return
+        akun = self._akun_service.cari(username)
+        semua_peran = list(DAFTAR_PERAN)
+        print(f"  {'Peran sekarang':<{LEBAR_LABEL}}: {akun.PERAN.capitalize()}")
+        subjudul("Pilih peran baru")
+        daftar_pilihan([(str(nomor), peran.capitalize()) for nomor, peran in enumerate(semua_peran, 1)])
+        nomor = tanya_nomor("Nomor peran baru", len(semua_peran))
+        akun_baru = self._akun_service.ubah_peran(self._akun, akun.username, semua_peran[nomor - 1])
+        pesan_berhasil(f"Akun '{akun_baru.username}' sekarang berperan {akun_baru.PERAN.capitalize()}.")
